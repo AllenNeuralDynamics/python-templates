@@ -1,0 +1,20 @@
+#!/usr/bin/env nextflow
+
+include { validateParameters } from 'plugin/nf-schema'
+include { {{ library_package | upper }}   } from './workflows/{{ library_package }}'
+
+workflow {
+    validateParameters()
+
+    def input = params.input.toString().replaceAll('/+$', '')
+    def pattern = file("${input}/data_description.json").exists()
+        ? "${input}/data_description.json"
+        : "${input}/*/data_description.json"
+
+    ch_sessions = channel
+        .fromPath(pattern)
+        .ifEmpty { error("No session directories with a data_description.json under ${params.input}") }
+        .map { description -> [[id: description.parent.name], description.parent] }
+
+    {{ library_package | upper }}(ch_sessions)
+}

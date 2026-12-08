@@ -10,5 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### All templates
 - Document template versioning and record the template version in generated projects.
 
+### pipeline-template
+- Initial nf-core-style Nextflow pipeline template that runs a backing library's steps from GHCR images on Code Ocean, SLURM and Docker.
+- Each image in `environment/images.json` may set its own Dockerfile and pre-push check.
+- `--dev_library_ref` installs a library git ref over the image's copy for development runs.
+
 ### library-template
 - Initial library template with `uv`, `ruff`, `pytest`, `interrogate`, Sphinx docs, and GitHub workflows.

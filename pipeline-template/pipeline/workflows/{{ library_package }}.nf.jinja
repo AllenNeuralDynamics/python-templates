@@ -1,0 +1,25 @@
+include { {{ module_namespace | upper }}_SMOKE_TEST_CPU } from '../modules/local/{{ module_namespace }}/smoke_test_cpu/main'
+{%- if include_gpu_step %}
+include { {{ module_namespace | upper }}_SMOKE_TEST_GPU } from '../modules/local/{{ module_namespace }}/smoke_test_gpu/main'
+{%- endif %}
+
+workflow {{ library_package | upper }} {
+
+    take:
+    ch_sessions
+
+    main:
+    {{ module_namespace | upper }}_SMOKE_TEST_CPU(ch_sessions)
+{%- if include_gpu_step %}
+    {{ module_namespace | upper }}_SMOKE_TEST_GPU({{ module_namespace | upper }}_SMOKE_TEST_CPU.out.results)
+{%- endif %}
+
+    emit:
+{%- if include_gpu_step %}
+    results  = {{ module_namespace | upper }}_SMOKE_TEST_GPU.out.results
+    versions = {{ module_namespace | upper }}_SMOKE_TEST_CPU.out.versions.mix({{ module_namespace | upper }}_SMOKE_TEST_GPU.out.versions)
+{%- else %}
+    results  = {{ module_namespace | upper }}_SMOKE_TEST_CPU.out.results
+    versions = {{ module_namespace | upper }}_SMOKE_TEST_CPU.out.versions
+{%- endif %}
+}

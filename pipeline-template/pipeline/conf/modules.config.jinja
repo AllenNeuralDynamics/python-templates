@@ -1,0 +1,13 @@
+process {
+    publishDir = [
+        path: { "${params.outdir}/${meta.id}" },
+        mode: 'copy',
+        saveAs: { filename -> filename.equals('versions.yml') ? null : filename },
+    ]
+
+    withLabel: {{ library_package }} {
+        container        = { "${params.container_registry}/{{ library_name }}:${params.container_tag}" }
+        ext.library_repo = '{{ library_url }}'
+        ext.library_ref  = { params.dev_library_ref }
+    }
+}

@@ -5,6 +5,9 @@
 - You are a scientist or engineer at the Allen Institute and want to scaffold a medium to large 
 python project that adheres to our [Coding Standards](https://docs.allenneuraldynamics.org/en/latest/policies_practices/software_practices.html).
 
+- You want a Nextflow pipeline that runs a backing library's steps on Code Ocean, SLURM and Docker
+(`pipeline-template`).
+
 ### Who this might not be for
 
 - You are working on a small python project that is unlikely to be published and does not
@@ -92,4 +95,18 @@ To publish your project to PyPI:
     - Repository name: <your-project-name> (needs to match the project_name in pyproject.toml)
     - Workflow name: 'tag_and_publish.yml' (or the full path if prompted: `.github/workflows/tag_and_publish.yml`)
     - Environment name: leave blank unless your workflow uses `environment` for publish job
-- Note: The template uses reusable workflows for update_badges and tag. Both use a Github App token. However, reusable workflows cannot currently be used as a workflow in a Trusted Publisher. 
+- Note: The template uses reusable workflows for update_badges and tag. Both use a Github App token. However, reusable workflows cannot currently be used as a workflow in a Trusted Publisher.
+
+## Pipeline template
+
+`pipeline-template` renders an nf-core-style Nextflow pipeline whose steps call a backing library's
+command-line entry points. Generate the library first with `library-template` and
+`include_step=true`; its `<library>-smoke-test` command is the example step.
+
+After `sh setup_repo.sh`:
+
+- Build the first image: `gh workflow run images.yml -R <owner>/<repo> --ref dev -f tag=dev`.
+- Make the `ghcr.io/allenneuraldynamics/<library>` package public so Code Ocean and SLURM can pull it.
+- Protect `main` without a pull-request rule, so the release workflow can push its version bump.
+- In Code Ocean, create a pipeline from the repository and run it with `input` and `container_tag=dev`.
+- Before the first release, set `library_ref` in `environment/images.json` to a commit SHA.
