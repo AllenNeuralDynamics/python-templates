@@ -17,7 +17,15 @@ readme = "README.md"
 version = "{{ initial_version }}"
 
 dependencies = [
+{%- if include_step %}
+    "pydantic-settings>=2.6,<3",
+{%- endif %}
 ]
+{%- if include_step %}
+
+[project.scripts]
+{{ project_name }}-smoke-test = "{{ package_name }}.smoke_test.job:main"
+{%- endif %}
 
 [dependency-groups]
 dev = [

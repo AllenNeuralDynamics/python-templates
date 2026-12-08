@@ -12,3 +12,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### library-template
 - Initial library template with `uv`, `ruff`, `pytest`, `interrogate`, Sphinx docs, and GitHub workflows.
+- Optional `include_step`: a `<project>-smoke-test` entry point that reports its inputs and compute resources.
