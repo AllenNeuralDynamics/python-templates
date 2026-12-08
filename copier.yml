@@ -101,6 +101,16 @@ repo_visibility:
     - private
     - internal
 
+include_step:
+  type: bool
+  help: "Include an example processing step with a command-line entry point?"
+  default: false
+  when: "{{ template_type == 'library-template' }}"
+  validator: >
+    {% if include_step and min_python_target_version.split('.')[1] | int < 10 %}
+      The processing step needs Python 3.10 or later.
+    {% endif %}
+
 _exclude:
   - "copier.yml"
   - ".git"

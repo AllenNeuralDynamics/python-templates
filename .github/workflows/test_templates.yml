@@ -6,7 +6,7 @@ on:
 
 jobs:
   render_and_check:
-    name: ${{ matrix.template }} (Python ${{ matrix.python-version }})
+    name: ${{ matrix.template }} (Python ${{ matrix.python-version }}, step ${{ matrix.include_step }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -14,6 +14,7 @@ jobs:
         template:
           - library-template
         python-version: ["3.12", "3.14"]
+        include_step: [false, true]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -26,6 +27,7 @@ jobs:
         run: >
           uvx copier copy --defaults --trust --vcs-ref HEAD
           --data template_type=${{ matrix.template }}
+          --data include_step=${{ matrix.include_step }}
           --data project_description="Rendered by the python-templates CI"
           --data project_url=https://github.com/AllenNeuralDynamics/rendered-project
           "$GITHUB_WORKSPACE" "$RUNNER_TEMP/rendered-project"

@@ -22,6 +22,19 @@ If you choose to clone the repository, you can install the package by running th
 uv sync
 ```
 
+{% if include_step -%}
+## Processing step
+
+`{{ project_name }}-smoke-test` writes the files under `--input_dir` and the CPUs, memory and GPUs
+it can use to `smoke_test.json` in `--output_dir`. `--require_gpu=true` fails when `nvidia-smi` lists
+no GPU. New steps follow the same layout: settings, core logic, and a `job.py` entry point in
+`[project.scripts]`.
+
+```bash
+uv run {{ project_name }}-smoke-test --input_dir=data --output_dir=results
+```
+
+{% endif -%}
 ## Development
 Please test your changes using linting and testing:
 ```bash
