@@ -47,3 +47,34 @@ jobs:
           uv sync --group docs
           uv run sphinx-apidoc -o docs/source/ src
           uv run sphinx-build -b html docs/source/ docs/build/html
+
+  render_pipeline:
+    name: pipeline-template (GPU step ${{ matrix.include_gpu_step }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include_gpu_step: [true, false]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v7
+      - name: Render template
+        run: >
+          uvx copier copy --defaults --trust --vcs-ref HEAD
+          --data template_type=pipeline-template
+          --data include_gpu_step=${{ matrix.include_gpu_step }}
+          --data project_description="Rendered by the python-templates CI"
+          --data project_url=https://github.com/AllenNeuralDynamics/rendered-pipeline
+          "$GITHUB_WORKSPACE" "$RUNNER_TEMP/rendered-pipeline"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: nf-core/setup-nextflow@v2
+        with:
+          version: "25.10.0"
+      - name: Stub run
+        working-directory: ${{ runner.temp }}/rendered-pipeline
+        run: nextflow run pipeline/main.nf -profile test -stub-run
