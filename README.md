@@ -84,6 +84,21 @@ Once your project has been created, open it and run the given script:
 require a Pull Request before merging.
 - Set `Automatically delete head branches` to `true` in the General Settings.
 
+### Allow the bot to push to `main`
+After a merge to `main`, the `tag_and_publish` workflow updates the README badges and pushes that commit directly to
+`main` as the `NeuralDynamics-Actions-Bot` GitHub App. If `main` requires a pull request, the push is rejected and the
+workflow fails, so add the bot as an exception:
+
+- **Classic branch protection rule** (Settings > Branches, edit the rule for `main`): under *Require a pull request
+  before merging*, check *Allow specified actors to bypass required pull requests* and add `NeuralDynamics-Actions-Bot`.
+  If *Restrict who can push to matching branches* is on, add the bot there too.
+- **Ruleset** (Settings > Rules > Rulesets, edit the ruleset that targets `main`): add `NeuralDynamics-Actions-Bot`
+  to the *Bypass list*.
+
+The workflow reads the app's credentials from the `SEMANTIC_RELEASE_BOT_APP_ID` variable and the
+`SEMANTIC_RELEASE_BOT_PRIVATE_KEY` secret, which are set for the organization. If the workflow can't find them, ask an
+organization admin to give your repository access.
+
 ## PyPI Publishing 
 To publish your project to PyPI:
 - Go to your PyPI project: https://pypi.org/manage/project/<your-project-name>/settings/publishing/
