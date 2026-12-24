@@ -3,6 +3,7 @@ template_type:
   help: "Which template?"
   choices:
     library-template: library-template
+    pipeline-template: pipeline-template
 
 _subdirectory: "{{ template_type }}"
 
@@ -16,6 +17,7 @@ package_name:
   type: str
   help: "What is the Python package name?"
   default: "{{ project_name | lower | replace('-', '_') }}"
+  when: "{{ template_type == 'library-template' }}"
 
 initial_version:
   type: str
@@ -48,6 +50,7 @@ project_description:
 min_python_target_version:
   type: str
   help: "Select min Python target version (lower than 3.10 not recommended)."
+  when: "{{ template_type == 'library-template' }}"
   choices:
     - "3.6"
     - "3.7"
@@ -63,6 +66,7 @@ min_python_target_version:
 max_python_target_version:
   type: str
   help: "Select max Python target version (lower than 3.10 not recommended)."
+  when: "{{ template_type == 'library-template' }}"
   choices:
     - "3.6"
     - "3.7"
@@ -78,6 +82,7 @@ max_python_target_version:
 level_of_support:
   type: str
   help: "Planned level of support for this project"
+  when: "{{ template_type == 'library-template' }}"
   default: "Supported"
   choices:
     - Supported
@@ -86,11 +91,84 @@ level_of_support:
 release_type:
   type: str
   help: "Please choose a release type. If PyPI, please contact an admin at Scientific Computing."
+  when: "{{ template_type == 'library-template' }}"
   default: "GitHub"
   choices:
     - GitHub
     - PyPI
     - Other
+
+library_name:
+  type: str
+  help: "Which library's steps does the pipeline run (repository and distribution name)?"
+  default: "{{ project_name | replace('-pipeline', '') }}"
+  when: "{{ template_type == 'pipeline-template' }}"
+
+library_url:
+  type: str
+  help: "Library repository URL"
+  default: "https://github.com/AllenNeuralDynamics/{{ library_name }}"
+  when: "{{ template_type == 'pipeline-template' }}"
+
+library_ref:
+  type: str
+  help: "Library git ref the image installs (pin a commit SHA before releasing)"
+  default: "main"
+  when: "{{ template_type == 'pipeline-template' }}"
+
+step_command:
+  type: str
+  help: "Command the example step runs (the library's smoke-test entry point)"
+  default: "{{ library_name }}-smoke-test"
+  when: "{{ template_type == 'pipeline-template' }}"
+
+module_namespace:
+  type: str
+  help: "Lowercase prefix for Nextflow modules and processes"
+  default: "{{ library_name.split('-')[0] | lower | replace('.', '_') }}"
+  when: "{{ template_type == 'pipeline-template' }}"
+  validator: >
+    {% if module_namespace != module_namespace | lower or '-' in module_namespace or not module_namespace %}
+      Use lowercase letters, digits and underscores.
+    {% endif %}
+
+image_python_version:
+  type: str
+  help: "Python version of the step image"
+  choices:
+    - "3.12"
+    - "3.13"
+    - "3.14"
+  default: "3.12"
+  when: "{{ template_type == 'pipeline-template' }}"
+
+include_gpu_step:
+  type: bool
+  help: "Include an example GPU step?"
+  default: true
+  when: "{{ template_type == 'pipeline-template' }}"
+
+extra_apt_packages:
+  type: str
+  help: "Extra apt packages for the step image, space-separated (for example build-essential)"
+  default: ""
+  when: "{{ template_type == 'pipeline-template' }}"
+
+co_role_arn:
+  type: str
+  help: "AWS role Code Ocean uses for the pipeline"
+  default: "arn:aws:iam::467914378000:role/aind-codeocean-user"
+  when: "{{ template_type == 'pipeline-template' }}"
+
+library_package:
+  type: str
+  default: "{{ library_name | replace('-', '_') }}"
+  when: false
+
+repo_slug:
+  type: str
+  default: "{{ (project_url or 'https://github.com/AllenNeuralDynamics/' ~ project_name) | replace('https://github.com/', '') }}"
+  when: false
 
 repo_visibility:
   type: str

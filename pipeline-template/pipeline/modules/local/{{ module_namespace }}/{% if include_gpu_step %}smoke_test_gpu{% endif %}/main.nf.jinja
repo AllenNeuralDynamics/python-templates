@@ -1,0 +1,48 @@
+process {{ module_namespace | upper }}_SMOKE_TEST_GPU {
+    tag "${meta.id}"
+    label 'process_single'
+    label 'process_gpu'
+    label 'gpu'
+    label '{{ library_package }}'
+
+    input:
+    tuple val(meta), path(session_dir, stageAs: 'input/*')
+
+    output:
+    tuple val(meta), path("${prefix}"), emit: results
+    path "versions.yml"               , emit: versions
+
+    script:
+    def args = task.ext.args ?: ''
+    def library = task.ext.library_ref ? "git+${task.ext.library_repo}@${task.ext.library_ref}" : ''
+    prefix = task.ext.prefix ?: 'smoke_test_gpu'
+    """
+    export CO_CPUS=${task.cpus}
+    export CO_MEMORY=${task.memory ? task.memory.toBytes() : ''}
+    if [ -n "${library}" ]; then
+        python -m pip install --quiet --no-deps --target "\$PWD/.library" "${library}"
+        export PYTHONPATH="\$PWD/.library\${PYTHONPATH:+:\$PYTHONPATH}"
+        export PATH="\$PWD/.library/bin:\$PATH"
+    fi
+
+    {{ step_command }} \\
+        --input_dir="${session_dir}" \\
+        --output_dir=${prefix} \\
+        --require_gpu=true \\
+        ${args}
+
+    cat <<-END_VERSIONS > versions.yml
+    "${task.process}":
+        {{ library_name }}: \$(python -c 'from importlib.metadata import version; print(version("{{ library_name }}"))')
+        library_ref: ${task.ext.library_ref ?: 'image'}
+    END_VERSIONS
+    """
+
+    stub:
+    prefix = task.ext.prefix ?: 'smoke_test_gpu'
+    """
+    mkdir -p ${prefix}
+    touch ${prefix}/smoke_test.json
+    echo '"${task.process}": {{ '{' }}{{ library_name }}: stub}' > versions.yml
+    """
+}

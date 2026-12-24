@@ -1,0 +1,45 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+Nextflow pipeline using steps from [{{ library_name }}]({{ library_url }}).
+
+```bash
+nextflow run pipeline/main.nf -profile docker --input data --outdir results --container_tag dev
+```
+
+The image tag defaults to the pipeline version; `--container_tag` overrides it.
+
+Profiles: `standard` (Code Ocean, the default), `docker`, `slurm`, `test`.
+
+`--input` is a session directory or a directory of sessions, local or `s3://`.
+
+## Images
+
+`environment/images.json` lists the images. Each entry pins its library (`library_repo`,
+`library_ref`, `python`) and may set a `dockerfile` (default `Dockerfile`) and a `check` command run
+before the push. A push to `dev` that changes `environment/` builds `dev`, a release builds the
+version tag, and the Images workflow builds any tag by hand.
+
+A step gets its own image from a new entry and a `withLabel` block in `pipeline/conf/modules.config`
+that sets `container`, `ext.library_repo` and `ext.library_ref`.
+
+`--dev_library_ref <git ref>` installs that library ref over the image's copy before each step, for
+development without an image rebuild. Its dependencies must match the image; `versions.yml` records
+the ref.
+
+## SLURM
+
+- Large or reused sessions: download first (`aws s3 sync --no-sign-request`) and pass the folder;
+  local folders are linked into tasks, S3 sessions are copied.
+- Pull the image once before runs that share an Apptainer cache (`apptainer pull`); concurrent
+  pulls can fail with `Stale file handle`. A cached `dev` image is not refreshed when `dev` moves.
+- On ACL-only storage, where new files show `----------+`, add an inherited owner entry to the work
+  directory and the clone: `nfs4_setfacl -R -a 'A:fd:OWNER@:rwaDdxtTnNcCoy' <dir>`.
+- Submit the head job on a partition without a one-job-per-user limit, with time for the whole run.
+- Tasks labelled `process_gpu` request `--gres=gpu:1`; set `GPU_CLUSTER_OPTIONS` to choose a model.
+
+## Template
+
+Generated from [python-templates](https://github.com/AllenNeuralDynamics/python-templates) (`{{ template_type }}` @ `{{ _copier_answers._commit | default('unknown') }}`).
+The template version is also recorded in `.copier-answers.yml`. To pull in template changes, run `uvx copier update`.
