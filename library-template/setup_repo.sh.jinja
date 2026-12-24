@@ -23,5 +23,6 @@ git checkout dev
 
 echo "Done. Repo created at https://github.com/$REPO"
 echo "Please setup branch protection rules for main and dev branches, and add collaborators as needed."
+echo "If main requires pull requests, allow NeuralDynamics-Actions-Bot to bypass them so the tag_and_publish workflow can update the badges (see the python-templates README)."
 
 rm -f "$SCRIPT_NAME"
